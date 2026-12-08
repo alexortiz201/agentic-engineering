@@ -40,6 +40,22 @@ When two goals pull against each other along a gradient (durability against spee
 - **Uniform outputs.** Every strategy returns the same response shape (through the lens), emits the same events and streams, and runs in the same result or effect type. Workflows, alerts and tests compose with that type, never with a particular strategy. This is what functional programming gets from treating computations as values of one monadic type.
 - **One contract suite.** The same tests run against every strategy and assert the same shape and events. A strategy that fails them isn't a strategy, it's a fork.
 
+## Seam shapes: Reader, Writer, Effect at the edge
+
+Where two parts meet, name the seam's shape before designing it. Three shapes from functional programming cover most seams.
+
+| Shape | What it is | Rule |
+|---|---|---|
+| **Reader** | A shared, read-only environment every step reads (e.g. the request context) | Nobody mutates it |
+| **Writer** | Each step *returns* a contribution, and the runner combines them with a monoid (an empty value plus a combine operation, e.g. concatenate) | Producers are pure, `(ctx) => W \| null`. Each output is validated on its own; a bad one is dropped and logged, never combined |
+| **Effect at the edge** | The one real side effect (e.g. a store call) runs once, after the pure work | It has a defined recovery, e.g. re-run with the monoid's empty value when the input is rejected |
+
+- **Name it in one line first.** "Usage is a Writer: pure, monoidal, validated per step" is a design a reviewer can check; an ad hoc hand-off is not.
+- **Generic form.** A runner typed `Step<W>`, where `W` is any monoid plus a validator. A new contribution type plugs in with no runner change (open for extension).
+- **Validate per producer, before combining.** One bad input then can't void the shared effect.
+- **Keep effects out of producers.** A producer that awaits I/O can eat the caller's deadline; a pure one can't.
+- **Worked example.** A usage hand-off designed ad hoc drew four review findings in a row: no way to combine several steps' usage (monoid), one bad key voiding the whole count (validate per producer), an async callback that could eat the deadline (pure producer, effect at the edge), and no recovery for a rejected store call (recover with the empty value). Naming the shape would have prevented all four.
+
 ## Decide up front; change on discovery
 
 - **Decide every decision before building,** for every milestone, not only the first. A milestone changes a decision only when building it discovers something the design didn't know.
