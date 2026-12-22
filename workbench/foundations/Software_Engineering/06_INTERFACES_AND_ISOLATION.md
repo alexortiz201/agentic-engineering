@@ -40,6 +40,7 @@ When two goals pull against each other along a gradient (durability against spee
 - **Open for extension.** Adding an in-between point means adding one variant. No caller changes.
 - **Uniform outputs.** Every strategy returns the same response shape (through the lens), emits the same events and streams, and runs in the same result or effect type. Workflows, alerts and tests compose with that type, never with a particular strategy. This is what functional programming gets from treating computations as values of one monadic type.
 - **One contract suite.** The same tests run against every strategy and assert the same shape and events. A strategy that fails them isn't a strategy, it's a fork.
+- **Every operation has two tracks.** An operation returns a success value or a named, typed failure, as a value (a Result or Either), never an untyped throw. Failures ride the failure track past later steps to one handler at the edge, which routes each failure kind to recover (a stated default), retry, or escalate (a hard failure). Nothing fails silently: every recovery emits a signal, and an unlisted failure kind escalates. A defect, an impossible state, still throws. The interface states each operation's failure kinds with their route, default and signal, so a change of route is an interface change.
 
 ## Seam shapes: Reader, Writer, Effect at the edge
 
