@@ -31,6 +31,7 @@ A missing provider should never block a consumer's first milestone.
 - **Ports and adapters.** The consumer defines the port it needs. Its first version runs against a stub adapter that honours its assumptions. Wiring the real provider is a separate, later piece of work, blocked by the provider's own delivery and nothing else.
 - **A lens over your own shape.** Store only your canonical shape, and translate the provider's data through a pure two-way mapping. When the provider's shape changes, only the lens changes, and nothing you've stored has to migrate.
 - **Every assumption has a status.** It *holds* (the provider states it), it's an *ask* (requested and tracked), or it's *stubbed* (your adapter stands in). Only your own stored shape is irreversible for you, and you own it.
+- **A pending provider is a strategy with a safe default.** Anything that waits on another part or team sits behind a strategy port. Its default strategy is the lowest-effort behaviour that prevents a hard failure, unless failing is the point of that strategy. The default is the stub that encodes the ask, and the spec states it beside the assumption. When the provider delivers what the ask describes, the real strategy takes over by configuration, and the consumer changes nothing. This isolates the unknown at an edge you designed, so work proceeds against mocks of your expectations.
 
 ## Gradient trade-offs are levers
 
